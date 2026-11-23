@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIGMA–FP · Academia Full Praxis</title>
+<link rel="icon" href="assets/logo.png"><link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div id="login"></div>
+<div class="app" id="app" hidden>
+  <aside class="side" id="side">
+    <div class="brand"><img src="assets/logo.png" alt="Full Praxis"><div><b>FULL PRAXIS</b><small>Academia preuniversitaria</small></div></div>
+    <p class="lab">ESPACIO DE GESTIÓN</p><nav id="nav"></nav>
+    <div class="cyc"><small>CICLO ACTUAL</small><b>Intensivo 2026-II</b><span>Preparando grandes futuros.</span><em>Sedes Juliaca · Azángaro</em></div>
+    <div class="side-f"><p>Solo se muestran las opciones autorizadas para tu perfil.</p><button class="link" id="guide">? Guía de uso</button>
+    <div class="st"><i></i> Sistema en línea<small>SIGMA–FP · Gestión académica<br>Versión de demostración</small></div></div>
+  </aside>
+  <div class="main">
+    <header class="top"><button class="icon" id="burger" aria-label="Menú">☰</button><span id="crumb"></span>
+      <span class="right"><span class="dt" id="tdate"></span><button class="srch" id="sb" aria-label="Buscar">🔍 <span>Buscar estudiante o sección…</span><kbd>Ctrl K</kbd></button><button class="icon bell" id="bell" aria-label="Avisos">🔔<i id="bn" hidden></i></button><button class="icon" id="theme" aria-label="Cambiar tema">🌙</button><span class="pill pri" id="role"></span>
+      <button class="usr" id="usr"><span class="av" id="uav"></span><span><b id="uname"></b><small>Acceso institucional</small></span> ⌄</button>
+      <div class="menu bm" id="bm" hidden></div><div class="menu" id="menu" hidden><button id="out">Cerrar sesión</button><button id="rst">Restablecer datos de demostración</button></div></span></header>
+    <section id="view"></section>
+    <footer class="foot"><span>Datos de ejemplo · La información financiera se muestra solo con fines demostrativos.</span><span id="upd"></span></footer>
+  </div>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div class="overlay" id="modal" hidden></div>
+<div id="printarea"></div>
+<script src="js/data.js"></script><script src="js/logo.js"></script><script src="js/store.js"></script><script src="js/ui.js"></script>
+<script src="js/views/overview.js"></script><script src="js/views/students.js"></script><script src="js/views/payments.js"></script>
+<script src="js/views/groups.js"></script><script src="js/views/reports.js"></script><script src="js/views/admin.js"></script>
+<script src="js/auth.js"></script><script src="js/app.js"></script>
+</body>
+</html>
