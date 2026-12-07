@@ -1,0 +1,8 @@
+# Credenciales locales y estado de instalacion (no subir a Git)
+api/config.php
+api/installed.lock
+
+# Archivos comprimidos y temporales
+*.zip
+.DS_Store
+Thumbs.db

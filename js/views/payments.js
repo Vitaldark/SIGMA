@@ -40,8 +40,8 @@ SG.views.pagos = (function () {
     function bind() {
       var mo = $('mo'); if (mo) mo.onclick = function () { f.lim += 4; re(); };
       var bv = $('bv'), bo = $('bo');
-      if (bv) bv.onclick = function () { S.setPay(f.sel, 'Verificado', ''); U.toast('Pago verificado · el estudiante quedó habilitado'); re(); };
-      if (bo) bo.onclick = function () { var o = $('ob').value.trim(); if (o.length < 5) { $('oe').textContent = 'Escribe el motivo de la observación (mín. 5 caracteres).'; return $('ob').focus(); } S.setPay(f.sel, 'Observado', o); U.toast('Pago observado · sin habilitación hasta subsanar'); re(); };
+      if (bv) bv.onclick = function () { S.setPay(f.sel, 'Verificado', '', function (r) { U.toast(r.err || 'Pago verificado · el estudiante quedó habilitado'); re(); }); };
+      if (bo) bo.onclick = function () { var o = $('ob').value.trim(); if (o.length < 5) { $('oe').textContent = 'Escribe el motivo de la observación (mín. 5 caracteres).'; return $('ob').focus(); } S.setPay(f.sel, 'Observado', o, function (r) { U.toast(r.err || 'Pago observado · sin habilitación hasta subsanar'); re(); }); };
     }
     $('tabs').onclick = function (e) { var b = e.target.closest('[data-t]'); if (b) { f.tab = b.dataset.t; f.lim = 4; f.sel = null; re(); } };
     $('sd').onchange = function (e) { f.sede = e.target.value; f.lim = 4; re(); };

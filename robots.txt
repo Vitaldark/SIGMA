@@ -1,0 +1,20 @@
+# robots.txt automatically generated
+
+# Google Search
+# https://www.google.com/
+User-agent: Googlebot
+Allow: /
+
+# Microsoft Bing
+# https://www.bing.com/
+User-agent: Bingbot
+Allow: /
+
+# Fynd Search
+# https://fynd.bot/
+User-agent: fyndbot
+Allow: /
+
+# Other crawlers
+User-agent: *
+Disallow: /

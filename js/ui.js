@@ -42,7 +42,7 @@ SG.ui = (function () {
         else { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; on = (h & 3) !== 0 && (h & 8) !== 0 || (h & 7) === 1; }
         if (on) r += '<rect x="' + x + '" y="' + y + '" width="1.02" height="1.02"/>';
       }
-      return '<svg x="' + size.x + '" y="' + size.y + '" width="' + size.s + '" height="' + size.s + '" viewBox="0 0 ' + n + ' ' + n + '" fill="#12294a">' + r + '</svg>';
+      return '<svg x="' + size.x + '" y="' + size.y + '" width="' + size.s + '" height="' + size.s + '" viewBox="0 0 ' + n + ' ' + n + '" fill="#1c1b18">' + r + '</svg>';
     }
   };
   return U;

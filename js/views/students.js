@@ -97,10 +97,11 @@ SG.views.nueva = (function () {
       if (d.nac && new Date(d.nac) > new Date()) bad.push(['nac', 'Fecha no válida.']);
       bad.forEach(function (b) { $(b[0]).closest('.field').insertAdjacentHTML('beforeend', '<div class="err">' + b[1] + '</div>'); });
       if (bad.length) return $(bad[0][0]).focus();
-      var r = S.addEnr(d); if (r.err) { U.toast(r.err); return search(); }
+      S.addEnr(d, function (r) { if (r.err) { U.toast(r.err); return search(); }
       var m = U.modal('<div style="text-align:center"><div class="okc">✓</div><h2>¡Matrícula registrada!</h2><p class="sub">' + U.esc(d.nombres + ' ' + d.apellidos) + ' ya tiene su lugar en el ciclo ' + d.cycle + ' · ' + r.e.sede + ' ' + r.e.group + '.</p><div class="box"><div><span class="mut">N.º de matrícula</span><b>' + r.e.code + '</b></div><div><span class="mut">Estado de pago</span><b class="t-warn">Pendiente · ' + U.money(d.amount) + '</b></div></div><button class="btn" style="width:100%" id="m1">Ver ficha y documentos</button><button class="link" style="margin-top:12px;color:var(--mut)" id="m2">Cerrar</button></div>');
       m.querySelector('#m1').onclick = function () { U.close(); location.hash = '#/ficha/' + r.e.code; };
       m.querySelector('#m2').onclick = function () { U.close(); location.hash = '#/matriculas'; };
+      });
     }
     $('bd').onclick = search; $('dni').oninput = function () { this.value = this.value.replace(/\D/g, ''); if (this.value.length === 8) search(); else if (checked) { checked = false; dup = null; lock(false); setM(''); sync(); } };
     ['sd', 'tn', 'gp', 'cy'].forEach(function (i) { $(i).onchange = function () { if (i === 'cy' && checked) return search(); sync(); }; });
@@ -118,10 +119,10 @@ SG.views.ficha = (function () {
   }
   function carne(e) {
     var U = SG.ui;
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 215"><rect width="360" height="215" rx="12" fill="#fff" stroke="#e6e8f0"/><path d="M12 0h336a12 12 0 0112 12v46H0V12A12 12 0 0112 0z" fill="#12294a"/><rect y="58" width="360" height="3" fill="#e8b93c"/><image href="' + SG.LOGO + '" x="14" y="9" width="40" height="40"/>' +
-      '<text x="62" y="28" fill="#fff" font-family="Arial" font-weight="700" font-size="15">FULL PRAXIS</text><text x="62" y="42" fill="#c9d5e8" font-family="Arial" font-size="9">Academia preuniversitaria</text><text x="346" y="34" fill="#e8b93c" font-family="Arial" font-weight="700" font-size="12" text-anchor="end">' + e.cycle + '</text>' +
-      '<text x="18" y="92" fill="#12294a" font-family="Arial" font-weight="700" font-size="16">' + U.esc(e.nombres + ' ' + e.apellidos) + '</text><text x="18" y="115" fill="#555" font-family="Arial" font-size="12">DNI ' + e.dni + '</text><text x="18" y="134" fill="#555" font-family="Arial" font-size="12">' + e.sede + ' · ' + e.group + ' · ' + e.turno + '</text><text x="18" y="154" fill="#b98a0d" font-family="Arial" font-weight="700" font-size="12">' + e.code + '</text>' + U.qr(e.code + '|' + e.dni, { x: 255, y: 74, s: 90 }) +
-      '<rect y="183" width="360" height="32" rx="0" fill="#fbf1d3"/><text x="180" y="203" fill="#7a5a00" font-family="Arial" font-size="9.5" text-anchor="middle">USO EXCLUSIVO DE IDENTIFICACIÓN · QR ILUSTRATIVO</text></svg>';
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 215"><rect width="360" height="215" rx="12" fill="#fff" stroke="#e5e2d9"/><path d="M12 0h336a12 12 0 0112 12v46H0V12A12 12 0 0112 0z" fill="#1c1b18"/><rect y="58" width="360" height="3" fill="#dfae2c"/><image href="' + SG.LOGO + '" x="14" y="9" width="40" height="40"/>' +
+      '<text x="62" y="28" fill="#faf9f5" font-family="Arial" font-weight="700" font-size="15">FULL PRAXIS</text><text x="62" y="42" fill="#d4d0c5" font-family="Arial" font-size="9">Academia preuniversitaria</text><text x="346" y="34" fill="#dfae2c" font-family="Arial" font-weight="700" font-size="12" text-anchor="end">' + e.cycle + '</text>' +
+      '<text x="18" y="92" fill="#1c1b18" font-family="Arial" font-weight="700" font-size="16">' + U.esc(e.nombres + ' ' + e.apellidos) + '</text><text x="18" y="115" fill="#555" font-family="Arial" font-size="12">DNI ' + e.dni + '</text><text x="18" y="134" fill="#555" font-family="Arial" font-size="12">' + e.sede + ' · ' + e.group + ' · ' + e.turno + '</text><text x="18" y="154" fill="#8c6405" font-family="Arial" font-weight="700" font-size="12">' + e.code + '</text>' + U.qr(e.code + '|' + e.dni, { x: 255, y: 74, s: 90 }) +
+      '<rect y="183" width="360" height="32" rx="0" fill="#f6f1e1"/><text x="180" y="203" fill="#6e5008" font-family="Arial" font-size="9.5" text-anchor="middle">USO EXCLUSIVO DE IDENTIFICACIÓN · QR ILUSTRATIVO</text></svg>';
   }
   function v(code) {
     var S = SG.store, U = SG.ui, e = S.byCode(code), u = S.user();
@@ -143,7 +144,7 @@ SG.views.ficha = (function () {
     var S = SG.store, U = SG.ui, e = S.byCode(code), $ = function (i) { return root.querySelector('#' + i); };
     if (!e) { var q = $('fq'); q.oninput = function () { var t = q.value.toLowerCase(); $('fr').innerHTML = S.enr().filter(function (x) { return (x.dni + x.nombres + x.apellidos + x.code).toLowerCase().indexOf(t) > -1; }).slice(0, 8).map(function (x) { return '<tr><td><b>' + U.esc(x.nombres + ' ' + x.apellidos) + '</b><small>DNI ' + x.dni + '</small></td><td>' + x.code + '</td><td>' + x.sede + ' · ' + x.group + '</td><td><a class="link" href="#/ficha/' + x.code + '">Abrir ficha →</a></td></tr>'; }).join('') || '<tr><td>Sin resultados.</td></tr>'; }; return; }
     $('tb').onclick = function (ev) { var b = ev.target.closest('[data-t]'); if (b) { tab = b.dataset.t; re(); } };
-    var css = '<style>body{font-family:Arial,sans-serif;padding:30px}.sheet{border:1px solid #ccc;padding:26px;max-width:640px;margin:auto}.sh-h{display:flex;gap:10px;align-items:center}.sh-h img{border-radius:8px}hr{border:0;border-top:3px solid #e8b93c}h3,.c{text-align:center}small,.c{color:#666}</style>';
+    var css = '<style>body{font-family:Arial,sans-serif;padding:30px}.sheet{border:1px solid #ccc;padding:26px;max-width:640px;margin:auto}.sh-h{display:flex;gap:10px;align-items:center}.sh-h img{border-radius:8px}hr{border:0;border-top:3px solid #dfae2c}h3,.c{text-align:center}small,.c{color:#666}</style>';
     $('pf').onclick = function () { U.print(sheet(e, 'ficha')); };
     $('df').onclick = function () { U.dl('ficha_' + e.code + '.html', '<!doctype html><meta charset="utf-8"><title>Ficha ' + e.code + '</title>' + css + sheet(e, 'ficha'), 'text/html;charset=utf-8'); U.toast('Se descargó la ficha'); };
     $('pc').onclick = function () { U.print(sheet(e, 'constancia')); U.toast('Elige “Guardar como PDF” en el cuadro de impresión'); };

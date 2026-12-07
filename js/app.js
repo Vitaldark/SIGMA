@@ -4,8 +4,8 @@
   var NAV = { resumen: ['Resumen de gestión', 'grid'], matriculas: ['Estudiantes y matrículas', 'users'], grupos: ['Grupos y vacantes', 'table'], ficha: ['Ficha y documentos', 'file'], padron: ['Padrón consolidado', 'list'], pagos: ['Pagos y habilitación', 'wallet'], reportes: ['Reportes', 'chart'], seguridad: ['Seguridad y administración', 'shield'] };
   var CR = { nueva: 'Matrículas', matriculas: 'Matrículas' };
   function allowed(r, u) { return SG.ROLE[u.perfil].indexOf(r) > -1 || (r === 'nueva' && u.perfil === 'Secretaría') || (r === 'ficha' && u.perfil !== 'Administrador'); }
-  function render() {
-    var u = S.user();
+  function render(live) {
+    var u = S.user(), y = window.scrollY, fid = document.activeElement && document.activeElement.id, fpos = document.activeElement && document.activeElement.selectionStart;
     if (!u) { $('app').hidden = true; SG.auth.show(render); return; }
     $('login').hidden = true; $('app').hidden = false;
     var h = (location.hash.slice(2) || 'resumen').split('/'), r = h[0], arg = decodeURIComponent(h[1] || '');
@@ -15,7 +15,8 @@
     $('crumb').innerHTML = 'Gestión académica &nbsp;/&nbsp; <b>' + (CR[r] || (NAV[r] || [])[0] || 'Resumen de gestión') + '</b>';
     $('tdate').textContent = new Date().toLocaleDateString('es-PE', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, function (c) { return c.toUpperCase(); }); $('role').textContent = '• ' + u.perfil; $('uname').textContent = u.name; $('uav').textContent = U.init(u.name);
     $('upd').textContent = 'Actualizado: ' + U.dt(S.now());
-    bell(u); $('side').classList.remove('open'); $('menu').hidden = true; $('bm').hidden = true; window.scrollTo(0, 0);
+    bell(u); $('side').classList.remove('open'); $('menu').hidden = true; $('bm').hidden = true; $('rst').hidden = !(u.perfil === 'Administrador' && S.get().cfg.reset);
+    if (live === true) { window.scrollTo(0, y); var f = fid && document.getElementById(fid); if (f && f.focus) { f.focus(); try { f.setSelectionRange(fpos, fpos); } catch (e) {} } } else window.scrollTo(0, 0);
   }
   function alerts(u) {
     var E = S.enr(), n = function (x) { return E.filter(function (e) { return e.pay.st === x; }).length; }, A = [], st = S.get(), P = n('Pendiente'), O = n('Observado');
@@ -63,12 +64,15 @@
   $('burger').onclick = function () { $('side').classList.toggle('open'); };
   $('usr').onclick = function (e) { e.stopPropagation(); $('menu').hidden = !$('menu').hidden; };
   document.addEventListener('click', function () { $('menu').hidden = true; $('bm').hidden = true; });
-  $('out').onclick = function () { S.logout(); location.hash = ''; render(); };
+  $('out').onclick = function () { S.logout(function () { location.hash = ''; render(); }); };
   $('rst').onclick = function () { if (confirm('¿Restablecer los datos de demostración? Se perderán los cambios.')) S.reset(); };
   $('guide').onclick = function () {
     var u = S.user(), tips = { 'Secretaría': 'Registra matrículas (busca antes por DNI), asigna grupos con vacantes y emite fichas, constancias y carnés.', 'Tesorería': 'Revisa cada comprobante: verifica y habilita, u observa con un motivo. Un pago observado no habilita.', 'Dirección': 'Consulta resumen, padrón y reportes. Exporta PDF o CSV respetando los filtros. Acceso de solo lectura.', 'Administrador': 'Gestiona usuarios, perfiles, grupos, catálogos y respaldos. No verifica pagos.' };
     U.modal('<h2>Guía de uso · ' + u.perfil + '</h2><p class="sub">' + tips[u.perfil] + '</p><div class="note"><span>Matrícula y habilitación son estados distintos: solo un pago verificado habilita al estudiante.</span></div><div class="actions"><button class="btn" id="mx">Cerrar</button></div>').querySelector('#mx').onclick = U.close;
   };
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') U.close(); });
-  window.addEventListener('hashchange', render); render();
+  window.addEventListener('hashchange', function () { render(); });
+  window.addEventListener('sigma:rerender', function () { if (S.user()) render(true); });
+  window.addEventListener('sigma:logout', function () { U.toast('Tu sesión expiró. Inicia sesión de nuevo.'); render(); });
+  S.boot(function () { render(); });
 })();

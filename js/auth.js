@@ -5,7 +5,7 @@ SG.auth = {
     var demo = { 'Secretaría': 'elena.huanca', 'Tesorería': 'rosa.apaza', 'Dirección': 'jorge.condori', 'Administrador': 'diego.flores' };
     el.hidden = false;
     el.innerHTML = '<div class="lf"><div class="brand"><img class="lg" src="assets/logo.png" alt="Full Praxis"><div><b style="font-size:22px">SIGMA–FP</b><small>FULL PRAXIS · ACADEMIA PREUNIVERSITARIA</small></div></div>' +
-      '<small style="margin-top:auto">GESTIÓN INSTITUCIONAL · 2026-II</small><h1>Dos sedes.<br>Una gestión integrada.</h1><p style="color:#c9cdea;margin:0">Sistema Integrado de Gestión de Matrícula y Acreditación de Pagos.</p>' +
+      '<small style="margin-top:auto">GESTIÓN INSTITUCIONAL · 2026-II</small><h1>Dos sedes.<br>Una gestión integrada.</h1><p style="color:#d4d0c5;margin:0">Sistema Integrado de Gestión de Matrícula y Acreditación de Pagos.</p>' +
       '<div class="pn"><div class="row"><span>Juliaca</span><span>⇆</span><span>Azángaro</span></div><hr style="border:0;border-top:1px solid rgba(255,255,255,.14);margin:14px 0 0">' +
       '<div class="it"><i>◉</i><div><b>Un estudiante, un DNI</b><small>Identidad única entre ambas sedes.</small></div></div><div class="it"><i>▦</i><div><b>Vacantes bajo control</b><small>Asignación dentro de la capacidad del grupo.</small></div></div><div class="it"><i>✓</i><div><b>Pagos y habilitación</b><small>Verificación de tesorería antes de habilitar.</small></div></div></div>' +
       '<div><b>Sedes Juliaca y Azángaro</b><small>Acceso exclusivo para personal autorizado.</small></div></div>' +
@@ -24,10 +24,13 @@ SG.auth = {
     $('forgot').onclick = function () { U.modal('<h2>Recuperar contraseña</h2><p class="sub">Las credenciales las gestiona el Administrador de tu sede. Solicita el restablecimiento a través del canal institucional.</p><div class="actions"><button class="btn" id="mx">Entendido</button></div>').querySelector('#mx').onclick = U.close; };
     el.querySelector('.chips').onclick = function (e) { var b = e.target.closest('[data-u]'); if (b) { $('lu').value = b.dataset.u + '@fullpraxis.edu.pe'; $('lp').value = 'Sigma2026'; } };
     $('lf').onsubmit = function (e) {
-      e.preventDefault(); var r = S.login($('lu').value, $('lp').value), er = $('lerr');
-      if (r.err) { er.textContent = r.err; er.hidden = false; return; }
-      try { $('lr').checked ? localStorage.setItem('sigma-remember', $('lu').value) : localStorage.removeItem('sigma-remember'); } catch (x) {}
-      el.hidden = true; location.hash = '#/resumen'; onOk();
+      e.preventDefault(); var er = $('lerr'), btn = el.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'Ingresando…';
+      S.login($('lu').value, $('lp').value, function (r) {
+        btn.disabled = false; btn.textContent = 'Iniciar sesión →';
+        if (r.err) { er.textContent = r.err; er.hidden = false; return; }
+        try { $('lr').checked ? localStorage.setItem('sigma-remember', $('lu').value) : localStorage.removeItem('sigma-remember'); } catch (x) {}
+        el.hidden = true; location.hash = '#/resumen'; onOk();
+      });
     };
   }
 };
