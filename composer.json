@@ -1,0 +1,22 @@
+{
+  "name": "fullpraxis/sigma-fp",
+  "description": "SIGMA-FP: Sistema Integrado de Gestión de Matrícula y Acreditación de Pagos (Academia Full Praxis)",
+  "type": "project",
+  "license": "proprietary",
+  "require": {
+    "php": ">=8.1",
+    "ext-pdo": "*",
+    "ext-pdo_mysql": "*",
+    "ext-json": "*",
+    "ext-mbstring": "*"
+  },
+  "autoload": {
+    "psr-4": {
+      "Sigma\\": "src/"
+    }
+  },
+  "scripts": {
+    "migrate": "php database/migrate.php",
+    "seed": "php database/migrate.php --seed"
+  }
+}

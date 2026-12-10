@@ -1,0 +1,55 @@
+/* Identidad Full Praxis: Obsidiana · Piedra Cálida · Oro */
+:root {
+  --pri: #23211d;
+  --pri2: #36332d;
+  --btn-bg: #23211d;
+  --btn-bg-h: #38352f;
+  --btn-tx: #faf9f5;
+  --navy: #1c1b18;
+  --gold: #dfae2c;
+  --gold2: #c49316;
+  --gold-tx: #8c6405;
+  --pbg: #efede6;
+  --bg: #f6f5f1;
+  --card: #ffffff;
+  --line: #e5e2d9;
+  --tx: #1c1b18;
+  --mut: #646056;
+  --ok: #146c43;
+  --okb: #e4f4ec;
+  --wa: #8f5200;
+  --wab: #fdf1d6;
+  --ba: #b42318;
+  --bab: #fce8e7;
+  --c1: #1f7a52;
+  --c2: #dfae2c;
+  --c3: #d9625b;
+  --r: 12px;
+}
+
+[data-theme="dark"] {
+  --pri: #e5b73b;
+  --pri2: #f0c857;
+  --btn-bg: #f0ede6;
+  --btn-bg-h: #ffffff;
+  --btn-tx: #181714;
+  --navy: #171613;
+  --gold: #e5b73b;
+  --gold2: #c99b1e;
+  --gold-tx: #e5b73b;
+  --pbg: #2a2720;
+  --bg: #12110f;
+  --card: #1b1a17;
+  --line: #2e2c26;
+  --tx: #f3f1eb;
+  --mut: #a7a194;
+  --okb: #112b20;
+  --ok: #57d39c;
+  --wab: #2e230d;
+  --wa: #f2c15a;
+  --bab: #361819;
+  --ba: #ff8d85;
+  --c1: #46c48a;
+  --c2: #e5b73b;
+  --c3: #eb7870;
+}
