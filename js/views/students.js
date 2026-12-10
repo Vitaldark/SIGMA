@@ -27,7 +27,9 @@ SG.views.matriculas = (function () {
     [['sd', 'sede'], ['gp', 'grupo'], ['pg', 'pago'], ['hb', 'hab']].forEach(function (p) { root.querySelector('#' + p[0]).onchange = function (e) { f[p[1]] = e.target.value; f.page = 1; re(); }; });
     root.querySelector('#clr').onclick = function () { f = { q: '', sede: 'Ambas sedes', grupo: 'Todos', pago: 'Todos los estados', hab: 'Todas', page: 1 }; re(); };
     root.querySelector('#dni').onclick = function () {
-      var m = U.modal('<h2>Consultar por DNI</h2><p class="sub">Identidad única entre ambas sedes.</p><input id="d" maxlength="8" inputmode="numeric" placeholder="8 dígitos"><div id="res" style="margin-top:12px"></div><div class="actions"><button class="btn ghost" id="x">Cerrar</button><button class="btn" id="go">Consultar</button></div>');
+      var m = U.modal('<h2>Consultar por DNI</h2><p class="sub">Identidad única entre ambas sedes.</p><input id="d" maxlength="8" inputmode="numeric" pattern="[0-9]{8}" placeholder="8 dígitos"><div id="res" style="margin-top:12px"></div><div class="actions"><button class="btn ghost" id="x">Cerrar</button><button class="btn" id="go">Consultar</button></div>');
+      var di = m.querySelector('#d');
+      di.oninput = function () { di.value = di.value.replace(/\D/g, '').slice(0, 8); };
       m.querySelector('#x').onclick = U.close;
       m.querySelector('#go').onclick = function () {
         var d = m.querySelector('#d').value.trim(), e = SG.store.all().filter(function (x) { return x.dni === d; })[0], o = m.querySelector('#res');
@@ -44,9 +46,9 @@ SG.views.nueva = (function () {
     return '<div class="crumb2"><a href="#/matriculas">Estudiantes y matrículas</a> / Nuevo registro</div><div class="head"><div><h1>Nueva matrícula</h1><p class="sub">Busca primero al estudiante para evitar registros duplicados entre sedes.</p></div><a class="btn ghost" href="#/matriculas">← Volver al listado</a></div>' +
       '<div class="stepper" id="stp"><span>1 Identificar estudiante</span><span>2 Asignar vacante</span><span>3 Confirmar matrícula</span></div><div class="note bad" id="blk" hidden></div>' +
       '<div class="cols" style="margin-top:14px"><div><div class="card"><h3>Datos del estudiante</h3><p class="sub">Identidad única por DNI en ambas sedes</p><div class="form2">' +
-      '<div class="field full"><label class="req" for="dni">DNI del estudiante</label><div style="display:flex;gap:8px"><input id="dni" maxlength="8" inputmode="numeric" placeholder="8 dígitos"><button class="btn" id="bd" type="button">Buscar DNI</button></div><div id="dm" class="mut" style="font-size:12.5px;margin-top:4px"></div></div>' +
+      '<div class="field full"><label class="req" for="dni">DNI del estudiante</label><div style="display:flex;gap:8px"><input id="dni" maxlength="8" inputmode="numeric" pattern="[0-9]{8}" placeholder="8 dígitos"><button class="btn" id="bd" type="button">Buscar DNI</button></div><div id="dm" class="mut" style="font-size:12.5px;margin-top:4px"></div></div>' +
       '<div class="field"><label class="req" for="nom">Nombres</label><input id="nom"></div><div class="field"><label class="req" for="ape">Apellidos</label><input id="ape"></div>' +
-      '<div class="field"><label for="nac">Fecha de nacimiento</label><input id="nac" type="date"></div><div class="field"><label class="req" for="tel">Teléfono del estudiante</label><input id="tel" inputmode="tel" maxlength="11" placeholder="9 dígitos"></div>' +
+      '<div class="field"><label for="nac">Fecha de nacimiento</label><input id="nac" type="date"></div><div class="field"><label class="req" for="tel">Teléfono del estudiante</label><input id="tel" inputmode="tel" maxlength="9" pattern="9[0-9]{8}" placeholder="9 dígitos"></div>' +
       '<div class="field full"><label for="mail">Correo electrónico</label><input id="mail" type="email"></div><div class="field"><label for="ref">Contacto de referencia</label><input id="ref" placeholder="Nombre · Parentesco"></div><div class="field"><label for="reft">Teléfono de contacto</label><input id="reft" maxlength="11"></div></div></div>' +
       '<div class="card" style="margin-top:14px"><h3>Asignación académica solicitada</h3><p class="sub">La consulta de vacantes no reserva ni registra una matrícula.</p><div class="form2">' +
       '<div class="field"><label class="req">Ciclo académico</label><select id="cy">' + U.opts(c.ciclos) + '</select></div><div class="field"><label class="req">Sede solicitada</label><select id="sd">' + U.opts(c.sedes) + '</select></div>' +
@@ -56,6 +58,12 @@ SG.views.nueva = (function () {
   }
   v.mount = function (root) {
     var S = SG.store, U = SG.ui, $ = function (i) { return root.querySelector('#' + i); }, dup = null, checked = false;
+    ['dni', 'tel', 'reft'].forEach(function (id) {
+      var input = $(id);
+      if (input) input.oninput = function () {
+        input.value = input.value.replace(/\D/g, '').slice(0, id === 'dni' ? 8 : 9);
+      };
+    });
     var setM = function (t, k) { $('dm').innerHTML = t ? '<span class="t-' + (k || 'ok') + '">' + t + '</span>' : ''; };
     var lock = function (b) { ['nom', 'ape', 'nac'].forEach(function (i) { $(i).readOnly = b; }); };
     function search() {
@@ -92,7 +100,7 @@ SG.views.nueva = (function () {
       if (!/^\d{8}$/.test(d.dni)) bad.push(['dni', 'El DNI debe tener 8 dígitos.']);
       if (!d.nombres) bad.push(['nom', 'Obligatorio.']); if (!d.apellidos) bad.push(['ape', 'Obligatorio.']);
       if (!/^9\d{8}$/.test(d.tel)) bad.push(['tel', 'Ingresa un celular de 9 dígitos (inicia en 9).']);
-      if (d.email && !/^\S+@\S+\.\S+$/.test(d.email)) bad.push(['mail', 'Correo no válido.']);
+      if (d.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email)) bad.push(['mail', 'Correo no válido (debe incluir @ y un dominio).']);
       if (!(dsc >= 0 && dsc <= 350)) bad.push(['dsc', 'El descuento debe estar entre S/ 0 y S/ 350.']);
       if (d.nac && new Date(d.nac) > new Date()) bad.push(['nac', 'Fecha no válida.']);
       bad.forEach(function (b) { $(b[0]).closest('.field').insertAdjacentHTML('beforeend', '<div class="err">' + b[1] + '</div>'); });

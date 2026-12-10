@@ -30,7 +30,7 @@ try {
       if (!preg_match('/^\d{8}$/', $dni)) fail('El DNI debe tener 8 dígitos.');
       if ($nom === '' || $ape === '') fail('Nombres y apellidos son obligatorios.');
       if (!preg_match('/^9\d{8}$/', $tel)) fail('El celular debe tener 9 dígitos e iniciar en 9.');
-      if ($mail !== '' && !filter_var($mail, FILTER_VALIDATE_EMAIL)) fail('Correo no válido.');
+      if ($mail !== '' && (!filter_var($mail, FILTER_VALIDATE_EMAIL) || !preg_match('/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/', $mail))) fail('Correo no válido.');
       if ($monto < 100 || $monto > 450) fail('El monto de la matrícula no es válido.');
       $nac = trim($d['nac'] ?? ''); if ($nac !== '' && (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $nac) || $nac > date('Y-m-d'))) fail('Fecha de nacimiento no válida.'); if ($nac === '') $nac = null;
       $pdo->beginTransaction();
