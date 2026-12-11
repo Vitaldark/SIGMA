@@ -1,5 +1,6 @@
 /* Identidad Full Praxis: Obsidiana · Piedra Cálida · Oro */
 :root {
+  color-scheme: light;
   --pri: #23211d;
   --pri2: #36332d;
   --btn-bg: #23211d;
@@ -9,12 +10,12 @@
   --gold: #dfae2c;
   --gold2: #c49316;
   --gold-tx: #8c6405;
-  --pbg: #efede6;
-  --bg: #f6f5f1;
-  --card: #ffffff;
-  --line: #e5e2d9;
-  --tx: #1c1b18;
-  --mut: #646056;
+  --pbg: #eeebe2;
+  --bg: #f5f4f0;
+  --card: #fffefa;
+  --line: #e3e0d8;
+  --tx: #25231f;
+  --mut: #69655c;
   --ok: #146c43;
   --okb: #e4f4ec;
   --wa: #8f5200;
@@ -28,6 +29,7 @@
 }
 
 [data-theme="dark"] {
+  color-scheme: dark;
   --pri: #e5b73b;
   --pri2: #f0c857;
   --btn-bg: #f0ede6;
@@ -37,12 +39,12 @@
   --gold: #e5b73b;
   --gold2: #c99b1e;
   --gold-tx: #e5b73b;
-  --pbg: #2a2720;
-  --bg: #12110f;
-  --card: #1b1a17;
-  --line: #2e2c26;
+  --pbg: #2b2922;
+  --bg: #151411;
+  --card: #1e1c18;
+  --line: #353229;
   --tx: #f3f1eb;
-  --mut: #a7a194;
+  --mut: #b2ac9e;
   --okb: #112b20;
   --ok: #57d39c;
   --wab: #2e230d;
