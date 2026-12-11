@@ -50,6 +50,55 @@ final class EnrollmentService
         ];
     }
 
+    public function updateStudent(array $user, string $dni, array $data, string $ip): void
+    {
+        $dni = Validator::dni($dni);
+        $studentData = [
+            'nombres'       => Validator::nonEmpty((string) ($data['nombres'] ?? ''), 'Nombres', 2, 80),
+            'apellidos'     => Validator::nonEmpty((string) ($data['apellidos'] ?? ''), 'Apellidos', 2, 100),
+            'nacimiento'    => Validator::date(isset($data['nac']) ? (string) $data['nac'] : null),
+            'telefono'      => Validator::phone((string) ($data['tel'] ?? ''), true),
+            'correo'        => Validator::email((string) ($data['email'] ?? ''), false),
+            'apoderado'     => trim((string) ($data['ref'] ?? '')),
+            'apoderado_tel' => Validator::phone((string) ($data['reft'] ?? ''), false),
+        ];
+        if (mb_strlen($studentData['apoderado']) > 120) {
+            throw new ValidationException('El contacto de referencia no debe superar los 120 caracteres.');
+        }
+
+        Database::transaction(function () use ($user, $dni, $studentData, $ip): void {
+            $student = $this->students->findByDni($dni, true);
+            if (!$student) {
+                throw new NotFoundException('No existe un estudiante con ese DNI.');
+            }
+
+            $sites = $this->students->activeEnrollmentSites((int) $student['id']);
+            foreach ($sites as $site) {
+                RoleMiddleware::assertScope($user, (string) $site);
+            }
+
+            $this->students->updateDetails((int) $student['id'], $studentData);
+            $auditSite = count($sites) > 1
+                ? 'Ambas sedes'
+                : ($sites[0] ?? ($user['ambito'] === 'Ambas sedes' ? 'Institucional' : $user['ambito']));
+
+            $this->audit->log(
+                (int) $user['id'],
+                'Datos del estudiante actualizados',
+                'estudiante',
+                $dni,
+                $studentData['nombres'] . ' ' . $studentData['apellidos'],
+                "Ficha personal actualizada · DNI {$dni}",
+                $auditSite,
+                $user['nombre'],
+                'Actualizado',
+                'ok',
+                $ip
+            );
+            $this->settings->bumpVersion();
+        });
+    }
+
     public function getDetail(array $user, string $code): array
     {
         $enr = $this->enrollments->findByCode($code);

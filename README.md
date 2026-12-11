@@ -33,6 +33,7 @@ SIGMA-FP/
 - **RN-01 (Unicidad por DNI y ciclo)**: Restricción tanto en servicio transaccional como en MySQL (`UNIQUE KEY uq_est_ciclo_activa` con columna generada para matrículas activas).
 - **RN-02 (Control estricto de vacantes)**: Bloqueo pesimista `SELECT ... FOR UPDATE` al registrar matrículas o trasladar grupos.
 - **RN-03 (Matrícula vs. Habilitación)**: Solo los pagos verificados por Tesorería habilitan académicamente al estudiante y desbloquean la emisión de Constancia.
+- **Edición de ficha del estudiante**: Secretaría puede actualizar los datos personales desde la ficha; la operación valida el ámbito de las matrículas activas y queda registrada en la bitácora.
 - **Seguridad**:
   - Credenciales aisladas en `.env` (sin secretos en el código).
   - Token CSRF criptográfico por sesión (`X-CSRF-Token`) + `HttpOnly` / `SameSite=Lax`.

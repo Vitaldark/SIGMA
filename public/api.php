@@ -53,6 +53,7 @@ try {
 
     // Estudiantes y matrículas
     $router->get('students/{dni}', [$enrCtrl, 'lookupDni'], [$auth, RoleMiddleware::allow(['Secretaría'])]);
+    $router->put('students/{dni}', [$enrCtrl, 'updateStudent'], [$csrf, $auth, RoleMiddleware::allow(['Secretaría'])]);
     $router->get('enrollments/{code}', [$enrCtrl, 'detail'], [$auth, RoleMiddleware::allow(['Secretaría', 'Tesorería', 'Dirección'])]);
     $router->post('enrollments', [$enrCtrl, 'register'], [$csrf, $auth, RoleMiddleware::allow(['Secretaría'])]);
     $router->post('enrollments/{code}/transfer', [$enrCtrl, 'transferGroup'], [$csrf, $auth, RoleMiddleware::allow(['Secretaría'])]);

@@ -22,6 +22,14 @@ final class EnrollmentController
         return $this->enrollments->lookupByDni($dni, $cycle);
     }
 
+    public function updateStudent(Request $req, array $ctx): array
+    {
+        $dni = (string) ($ctx['params']['dni'] ?? '');
+        $b = $req->body();
+        $this->enrollments->updateStudent($ctx['user'], $dni, $b, $req->ip);
+        return ['state' => $this->dashboard->buildState($ctx['user'], (string) ($b['cycle'] ?? ''))];
+    }
+
     public function detail(Request $req, array $ctx): array
     {
         $code = (string) ($ctx['params']['code'] ?? '');

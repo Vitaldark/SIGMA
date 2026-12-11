@@ -50,6 +50,7 @@ export function renderEnrollmentDoc(code) {
     <div class="head">
       <div><h1>Ficha de matrícula y documentos</h1><p class="sub">Consulta la matrícula, gestiona traslados/pagos y emite los documentos del estudiante.</p></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
+        ${isSec ? '<button class="btn ghost" id="eds" type="button">Editar datos</button>' : ''}
         ${isSec && active ? '<button class="btn ghost" id="trf" type="button">⇄ Trasladar grupo</button>' : ''}
         ${isSec && active ? '<button class="btn bad" id="cnl" type="button">✕ Anular matrícula</button>' : ''}
         <a class="btn ghost" href="#/matriculas">← Volver al listado</a>
@@ -139,6 +140,50 @@ export function mountEnrollmentDoc(root, code, rerender) {
     const b = ev.target.closest('[data-t]');
     if (b) { currentTab = b.dataset.t; rerender(); }
   };
+
+  const editStudent = $('eds');
+  if (editStudent) {
+    editStudent.onclick = () => {
+      const m = ui.modal(
+        `<h2>Editar datos del estudiante</h2>
+         <p class="sub">DNI ${ui.esc(e.dni)} · Los cambios se reflejan en sus matrículas.</p>
+         <div class="form2">
+           <div class="field"><label class="req">Nombres</label><input id="sn" maxlength="80" value="${ui.esc(e.nombres)}"></div>
+           <div class="field"><label class="req">Apellidos</label><input id="sa" maxlength="100" value="${ui.esc(e.apellidos)}"></div>
+           <div class="field"><label>Fecha de nacimiento</label><input id="sb" type="date" value="${ui.esc(e.nac || '')}"></div>
+           <div class="field"><label class="req">Teléfono</label><input id="st" inputmode="tel" maxlength="9" value="${ui.esc(e.tel || '')}"></div>
+           <div class="field"><label>Correo electrónico</label><input id="se" type="email" value="${ui.esc(e.email || '')}"></div>
+           <div class="field"><label>Contacto de referencia</label><input id="sr" maxlength="120" value="${ui.esc(e.ref || '')}"></div>
+           <div class="field"><label>Teléfono de referencia</label><input id="srt" maxlength="9" value="${ui.esc(e.reft || '')}"></div>
+         </div>
+         <div id="sde" class="err" style="margin-top:8px;color:var(--ba)"></div>
+         <div class="actions"><button class="btn ghost" id="sdx" type="button">Cancelar</button><button class="btn" id="sds" type="button">Guardar cambios</button></div>`
+      );
+      m.querySelector('#sdx').onclick = ui.close;
+      m.querySelector('#sds').onclick = async () => {
+        const save = m.querySelector('#sds');
+        const error = m.querySelector('#sde');
+        save.disabled = true;
+        const res = await store.updateStudent(e.dni, {
+          nombres: m.querySelector('#sn').value.trim(),
+          apellidos: m.querySelector('#sa').value.trim(),
+          nac: m.querySelector('#sb').value,
+          tel: m.querySelector('#st').value.trim(),
+          email: m.querySelector('#se').value.trim(),
+          ref: m.querySelector('#sr').value.trim(),
+          reft: m.querySelector('#srt').value.trim(),
+        });
+        if (res.err) {
+          error.textContent = res.err;
+          save.disabled = false;
+          return;
+        }
+        ui.close();
+        ui.toast('Datos del estudiante actualizados');
+        rerender();
+      };
+    };
+  }
 
   const css = '<style>body{font-family:Arial,sans-serif;padding:30px}.sheet{border:1px solid #ccc;padding:26px;max-width:640px;margin:auto}.sh-h{display:flex;gap:10px;align-items:center}.sh-h img{border-radius:8px}hr{border:0;border-top:3px solid #dfae2c}h3,.c{text-align:center}small,.c{color:#666}</style>';
   $('pf').onclick = () => ui.print(buildSheet(e, 'ficha'));

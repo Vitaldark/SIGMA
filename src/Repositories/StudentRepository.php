@@ -61,4 +61,36 @@ final class StudentRepository
             $id,
         ]);
     }
+
+    public function updateDetails(int $id, array $data): void
+    {
+        $st = $this->pdo->prepare(
+            'UPDATE estudiantes
+             SET nombres = ?, apellidos = ?, nacimiento = ?, telefono = ?, correo = ?,
+                 apoderado = ?, apoderado_tel = ?
+             WHERE id = ?'
+        );
+        $st->execute([
+            $data['nombres'],
+            $data['apellidos'],
+            $data['nacimiento'],
+            $data['telefono'],
+            $data['correo'],
+            $data['apoderado'],
+            $data['apoderado_tel'],
+            $id,
+        ]);
+    }
+
+    public function activeEnrollmentSites(int $studentId): array
+    {
+        $st = $this->pdo->prepare(
+            "SELECT DISTINCT s.nombre
+             FROM matriculas m
+             JOIN sedes s ON s.id = m.sede_id
+             WHERE m.estudiante_id = ? AND m.estado = 'Activa'"
+        );
+        $st->execute([$studentId]);
+        return $st->fetchAll(PDO::FETCH_COLUMN);
+    }
 }

@@ -56,6 +56,8 @@ LOGIN_LOCKOUT_MINUTES=15
 
 ## 5. Inicialización del esquema SQL (elige 1 método)
 
+> **Fuente del esquema actual:** usa las migraciones de `database/migrations/` o el instalador indicado a continuación. No importes `database/schema.sql` para una instalación nueva: es un esquema simplificado anterior y no coincide con las tablas que usa la aplicación actual. Elige un solo método de instalación; no combines métodos ni cargues la semilla demo en producción.
+
 ### Método 1: Vía SSH (CLI)
 ```bash
 # Solo estructura y vistas (producción limpia):
@@ -96,4 +98,14 @@ php database/migrate.php --seed
 1. Comprueba el estado del sistema y base de datos en:
    `https://tudominio.com/api/v1/health`
    Debe responder `{"status":"ok","database":"connected",...}`.
-2. Configura en Plesk (**Herramientas y utilidades → Tareas programadas**) un respaldo diario de la base de datos o descarga periódica desde el módulo **Seguridad y administración**.
+2. Comprueba el inicio de sesión y los flujos principales con las cuentas y permisos adecuados antes de habilitar el sistema para usuarios.
+3. Configura en Plesk una copia de seguridad programada de la base de datos y de los archivos del sitio, incluyendo `storage/uploads/`.
+
+## 8. Alcance y recuperación de respaldos
+
+El botón **Generar respaldo** del módulo **Seguridad y administración** crea un JSON operativo en `storage/backups/` y descarga una copia. Es útil como exportación complementaria, pero **no es una copia completa de la base de datos ni tiene una función de restauración**: no conserva el historial íntegro de pagos ni el contenido de los comprobantes adjuntos.
+
+Para recuperación ante pérdida de datos:
+1. Conserva copias programadas de la base de datos y de `storage/uploads/` mediante Plesk u otra herramienta de respaldo administrada.
+2. Guarda las copias fuera del servidor y restringe su acceso, ya que pueden contener datos personales y comprobantes.
+3. Prueba periódicamente la restauración en un entorno separado y verifica que la aplicación pueda consultar matrículas, pagos y comprobantes.

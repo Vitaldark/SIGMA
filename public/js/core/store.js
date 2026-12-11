@@ -115,6 +115,16 @@ export const store = {
     return api.get('students/' + encodeURIComponent(dni) + '?cycle=' + encodeURIComponent(cycle));
   },
 
+  async updateStudent(dni, payload) {
+    const res = await api.put('students/' + encodeURIComponent(dni), {
+      ...payload,
+      cycle: state ? state.activeCycle : '',
+    });
+    if (res.err) return { err: res.err };
+    applyResponse(res);
+    return {};
+  },
+
   async getEnrollmentDetail(code) {
     return api.get('enrollments/' + encodeURIComponent(code));
   },
